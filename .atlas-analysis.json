@@ -1,0 +1,90 @@
+{
+  "projectType": "saas",
+  "projectName": "Centro Medico",
+  "projectDescription": "A full-stack medical center web application that allows patients to book appointments online and administrators to manage doctors, specialties, users, and appointment scheduling through a dedicated admin panel.",
+  "theme": "almond",
+  "primaryColor": "#2563EB",
+  "lightColor": "#EFF6FF",
+  "darkColor": "#1E3A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Patient Features",
+            "pages": [
+              "patient/booking-appointments",
+              "patient/checking-appointments",
+              "patient/specialties",
+              "patient/contact"
+            ]
+          },
+          {
+            "group": "Admin Panel",
+            "pages": [
+              "admin/overview",
+              "admin/appointments",
+              "admin/doctors",
+              "admin/specialties",
+              "admin/users",
+              "admin/campaigns"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/authentication",
+              "architecture/database"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Online appointment booking with calendar and time slot selection",
+    "Patient self-service portal with symptom description and appointment type selection",
+    "Admin dashboard with real-time statistics and upcoming appointments",
+    "Doctor and medical specialty management",
+    "User and role management with admin-only access control",
+    "Seasonal promotional campaigns and visual theme switching",
+    "Supabase-based authentication with role-based route guards",
+    "Contact form with direct message submission to Supabase",
+    "Appointment status workflow: pending → confirmed → attended / cancelled"
+  ],
+  "publicApiSurface": [
+    "POST /api/citas — Create a new appointment",
+    "GET /api/citas — List all appointments",
+    "PUT /api/citas/:id/confirmar — Confirm an appointment",
+    "PUT /api/citas/:id/cancelar — Cancel an appointment",
+    "PUT /api/citas/:id/atender — Mark appointment as attended",
+    "DELETE /api/citas/:id — Delete an appointment",
+    "GET /api/medicos — List all doctors",
+    "POST /api/medicos — Create a doctor",
+    "PUT /api/medicos/:id — Update a doctor",
+    "DELETE /api/medicos/:id — Delete a doctor",
+    "GET /api/especialidades — List specialties",
+    "POST /api/especialidades — Create a specialty",
+    "PUT /api/especialidades/:id — Update a specialty",
+    "DELETE /api/especialidades/:id — Delete a specialty",
+    "GET /api/usuarios — List all users",
+    "POST /api/usuarios — Create a user",
+    "PUT /api/usuarios/:id — Update a user",
+    "DELETE /api/usuarios/:id — Delete a user",
+    "PUT /api/usuarios/:id/change-password — Change user password",
+    "GET /api/dashboard/stats — Get dashboard summary statistics",
+    "GET /api/dashboard/citas-por-estado — Get appointments grouped by status",
+    "GET /api/dashboard/citas-ultimos-7-dias — Get appointments from the last 7 days",
+    "GET /api/dashboard/proximas-citas — Get upcoming appointments"
+  ]
+}

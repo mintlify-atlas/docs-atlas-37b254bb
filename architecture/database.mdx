@@ -1,0 +1,165 @@
+---
+title: "Data entities and the service layer in Centro Medico"
+description: "Core entities — citas, medicos, especialidades, usuarios, personas — with full service function reference and the appointment status lifecycle diagram."
+---
+
+All application data in Centro Medico is stored in a Supabase PostgreSQL database and accessed through a REST API backend. The frontend never queries the database directly for business data — instead, each domain has a service file in `src/service/` that exports async functions mapping to specific API endpoints. This page describes the core data entities and the full set of service functions available.
+
+<Note>
+  All data described on this page is stored in Supabase PostgreSQL. The frontend accesses it exclusively through the REST API at `VITE_API_URL`, with the exception of the patient-side booking flow and contact form, which use the Supabase JS client directly.
+</Note>
+
+## Core data entities
+
+The following entities form the conceptual data model of Centro Medico. Fields are derived from what the service layer sends and receives.
+
+### Cita (Appointment)
+
+A cita represents a single medical appointment request submitted by a patient.
+
+| Field | Description |
+|---|---|
+| `nombres` | Patient first name(s) |
+| `apellidos` | Patient last name(s) |
+| `email` | Patient email address |
+| `telefono` | Patient phone number |
+| `sintomas` | Description of symptoms |
+| `tipoCita` | Appointment type: `adulto` (for the patient themselves) or `menor` (for a minor) |
+| `fecha` | Requested date |
+| `hora` | Requested time slot |
+| `status` | Current status: `pendiente`, `confirmada`, `atendida`, or `cancelada` |
+
+### Medico (Doctor)
+
+A medico is a doctor registered in the system and available for appointment assignment.
+
+| Field | Description |
+|---|---|
+| `id` | Unique identifier |
+| `nombre` | Doctor's full name |
+| `especialidad` | Associated specialty |
+| `max_pacientes` | Maximum number of patients per day |
+
+### Especialidad (Specialty)
+
+A medical specialty that groups doctors and appointment types.
+
+| Field | Description |
+|---|---|
+| `id` | Unique identifier |
+| `nombre` | Specialty name (e.g., Cardiología, Pediatría) |
+
+### Usuario (User)
+
+A usuario represents an authenticated staff member linked to a Supabase Auth account.
+
+| Field | Description |
+|---|---|
+| `id` | Supabase Auth UUID — the user's ID in both the auth system and the app database |
+| `persona_id` | Foreign key linking to the Persona record |
+| `role` | Role string: `admin`, `asistente`, or unassigned |
+
+### Persona
+
+A persona stores the personal details for a staff user, referenced by the Usuario record.
+
+| Field | Description |
+|---|---|
+| `id` | Unique identifier |
+| `nombres` | First name(s) |
+| `apellidos` | Last name(s) |
+| `telefono` | Phone number |
+| `dni` | National identity document number |
+
+## Service functions
+
+<Tabs>
+  <Tab title="Citas">
+    All appointment operations in the admin panel go through `src/service/citas.service.js`.
+
+    | Function | HTTP call | Purpose |
+    |---|---|---|
+    | `crearCita(data)` | `POST /api/citas` | Create a new appointment |
+    | `listarCitas()` | `GET /api/citas` | List all appointments |
+    | `confirmarCita(id, payload)` | `PUT /api/citas/:id/confirmar` | Confirm an appointment, assigning a doctor and time slot |
+    | `cancelarCita(id)` | `PUT /api/citas/:id/cancelar` | Mark an appointment as cancelled |
+    | `atenderCita(id)` | `PUT /api/citas/:id/atender` | Mark an appointment as attended |
+    | `eliminarCita(id)` | `DELETE /api/citas/:id` | Permanently delete an appointment |
+
+    Example — confirming an appointment:
+
+    ```js
+    // src/service/citas.service.js
+    export const confirmarCita = async (id, payload) => {
+      const res = await api.put(`/api/citas/${id}/confirmar`, payload);
+      return res.data;
+    };
+    ```
+
+    The `payload` passed to `confirmarCita` typically includes the assigned doctor ID and confirmed time slot. The status transitions from `pendiente` to `confirmada` on the backend.
+  </Tab>
+  <Tab title="Medicos">
+    Doctor management is handled by `src/service/medicos.service.js`.
+
+    | Function | HTTP call | Purpose |
+    |---|---|---|
+    | `listarMedicos()` | `GET /api/medicos` | List all registered doctors |
+    | `crearMedico(payload)` | `POST /api/medicos` | Register a new doctor |
+    | `actualizarMedico(id, payload)` | `PUT /api/medicos/:id` | Update a doctor's details |
+    | `eliminarMedico(id)` | `DELETE /api/medicos/:id` | Remove a doctor from the system |
+  </Tab>
+  <Tab title="Especialidades">
+    Specialty management is handled by `src/service/especialidades.service.js`.
+
+    | Function | HTTP call | Purpose |
+    |---|---|---|
+    | `getEspecialidades()` | `GET /api/especialidades` | List all specialties |
+    | `createEspecialidad(data)` | `POST /api/especialidades` | Create a new specialty |
+    | `updateEspecialidad(id, data)` | `PUT /api/especialidades/:id` | Update a specialty |
+    | `deleteEspecialidad(id)` | `DELETE /api/especialidades/:id` | Delete a specialty |
+
+    <Note>
+      `getEspecialidades` is also called from the patient-facing booking form to populate the specialty selector, so it does not require authentication.
+    </Note>
+  </Tab>
+  <Tab title="Usuarios">
+    User management is handled by `src/service/usuarios.service.js`.
+
+    | Function | HTTP call | Purpose |
+    |---|---|---|
+    | `getUsuarios()` | `GET /api/usuarios` | List all users (admin only) |
+    | `getUsuarioById(id)` | `GET /api/usuarios/:id` | Fetch a single user by internal ID |
+    | `updateUsuario(id, data)` | `PUT /api/usuarios/:id` | Update user details (profile edit) |
+    | `deleteUsuario(id)` | `DELETE /api/usuarios/:id` | Delete a user (admin only) |
+    | `changePassword(id, data)` | `PUT /api/usuarios/:id/change-password` | Change the user's password |
+    | `createUsuario(data)` | `POST /api/usuarios` | Create a new user (admin only) |
+
+    Role resolution during login uses the Supabase ID as a lookup key via the endpoint `GET /api/usuarios/supabase/:supabaseId`, called directly from `AuthContext`.
+  </Tab>
+  <Tab title="Dashboard">
+    Aggregated statistics for the admin dashboard are served by `src/service/dashboard.service.js`.
+
+    | Function | HTTP call | Purpose |
+    |---|---|---|
+    | `getDashboardStats()` | `GET /api/dashboard/stats` | Overall counts (total appointments, doctors, users, etc.) |
+    | `getCitasPorEstado()` | `GET /api/dashboard/citas-por-estado` | Appointment breakdown by status for charts |
+    | `getCitasUltimos7Dias()` | `GET /api/dashboard/citas-ultimos-7-dias` | Daily appointment totals for the past 7 days |
+    | `getProximasCitas()` | `GET /api/dashboard/proximas-citas` | Upcoming confirmed appointments |
+
+    All dashboard endpoints are read-only and require the `admin` role.
+  </Tab>
+</Tabs>
+
+## Appointment status lifecycle
+
+A cita moves through a defined set of statuses from creation to resolution:
+
+```
+pendiente → confirmada → atendida
+     └──────────────────→ cancelada
+```
+
+- **pendiente** — Default status when a patient submits a booking request.
+- **confirmada** — An admin has confirmed the appointment and assigned a doctor and time slot.
+- **atendida** — The appointment took place.
+- **cancelada** — The appointment was cancelled at any point before it was attended.

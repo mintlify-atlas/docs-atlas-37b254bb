@@ -1,0 +1,103 @@
+---
+title: "Register and manage doctor profiles in Centro Medico"
+description: "Register new doctors with their specialty, email, and colegiatura number, then edit or deactivate existing staff profiles from the admin panel."
+---
+
+The doctors section lets you maintain the full roster of medical staff available at the clinic. Each doctor is linked to a specialty and has a configurable daily patient limit that the booking system uses to prevent overbooking. Navigate to `/panel/admin/medicos` to open the doctors manager.
+
+## Add a doctor
+
+Click **Crear Médico** in the top-right corner of the page. A modal form opens with two sections:
+
+**Datos de Persona** (personal information):
+
+| Field | Required | Description |
+|---|---|---|
+| `nombres` | Yes | Doctor's first name(s) |
+| `apellidos` | Yes | Doctor's last name(s) |
+| `telefono` | No | Contact phone number |
+| `dni` | No | National identity document number |
+
+**Datos de Médico** (professional information):
+
+| Field | Required | Description |
+|---|---|---|
+| `especialidad_id` | Yes | Specialty selected from the dropdown list |
+| `email` | Yes | Doctor's professional email address |
+| `colegiatura` | No | Medical license / colegiatura number |
+
+After submitting, the table refreshes automatically.
+
+## Edit a doctor
+
+Click the edit icon on any row in the doctors table. The same modal opens pre-filled with the doctor's current values. When editing, an additional **Status** (`activo` / `inactivo`) field is shown to activate or deactivate the doctor without deleting the record. Update the fields you need and save.
+
+## Delete a doctor
+
+Click the delete icon on the row. A confirmation prompt appears before the record is removed.
+
+<Warning>
+  Deleting a doctor does not automatically reassign or cancel their existing appointments. Before removing a doctor, review their upcoming confirmed appointments in the appointments manager and reassign or cancel them manually to avoid leaving patients with unattended bookings.
+</Warning>
+
+## API reference
+
+### List all doctors
+
+```http
+GET /api/medicos
+```
+
+Returns an array of all doctor records including their linked specialty and persona (personal info).
+
+---
+
+### Create a doctor
+
+```http
+POST /api/medicos
+```
+
+**Request body:**
+
+```json
+{
+  "persona_id": "uuid-of-persona",
+  "especialidad_id": 3,
+  "email": "dr.quispe@clinica.com",
+  "colegiatura": "CM-12345"
+}
+```
+
+<Note>
+  Creating a doctor is a two-step operation in the UI: first a **Persona** record is created via `POST /api/personas`, then the doctor record is created with the returned `persona_id`. The form in the admin panel handles this automatically.
+</Note>
+
+---
+
+### Update a doctor
+
+```http
+PUT /api/medicos/:id
+```
+
+**Request body (partial update):**
+
+```json
+{
+  "especialidad_id": 4,
+  "email": "dr.quispe@clinica.com",
+  "colegiatura": "CM-12345",
+  "activo": true
+}
+```
+
+---
+
+### Delete a doctor
+
+```http
+DELETE /api/medicos/:id
+```
+
+Permanently removes the doctor record. Existing appointment references to this doctor will remain in the database but will show the doctor as unassigned.

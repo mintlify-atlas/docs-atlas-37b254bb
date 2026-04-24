@@ -1,0 +1,78 @@
+---
+title: "Create and manage medical specialties for patients"
+description: "Create, edit, and remove medical specialties. Changes are immediately reflected on the patient-facing booking and specialties pages at Centro Medico."
+---
+
+Specialties are the top-level categories that patients see when they request an appointment. Each doctor is linked to one specialty, and the patient-facing booking flow uses this list to let patients choose the type of care they need. Navigate to `/panel/admin/especialidades` to manage specialties.
+
+## Add a specialty
+
+Click **Crear Especialidad** (or the equivalent action button shown on the page). Enter the specialty name and save. The new specialty becomes immediately available when assigning doctors and appears on the patient-facing specialties page.
+
+## Edit a specialty
+
+Click the edit icon on any row. The inline or modal form opens with the current name pre-filled. Update the name and save. Changes propagate to every doctor linked to that specialty.
+
+## Delete a specialty
+
+Click the delete icon on any row. A confirmation prompt appears before the record is removed.
+
+<Warning>
+  Deleting a specialty that still has active doctors linked to it may cause those doctors to appear without a specialty in the booking flow. Reassign or remove linked doctors before deleting a specialty.
+</Warning>
+
+## Patient-facing impact
+
+The specialties list is rendered directly on the patient booking pages. When a patient selects a specialty during the appointment request flow, the system queries the available doctors for that specialty using the same data managed here. Keeping specialty names clear and consistent helps patients find the right type of care.
+
+## API reference
+
+### List all specialties
+
+```http
+GET /api/especialidades
+```
+
+Returns an array of all specialty records.
+
+---
+
+### Create a specialty
+
+```http
+POST /api/especialidades
+```
+
+**Request body:**
+
+```json
+{
+  "nombre": "Cardiología"
+}
+```
+
+---
+
+### Update a specialty
+
+```http
+PUT /api/especialidades/:id
+```
+
+**Request body:**
+
+```json
+{
+  "nombre": "Cardiología Intervencionista"
+}
+```
+
+---
+
+### Delete a specialty
+
+```http
+DELETE /api/especialidades/:id
+```
+
+Permanently removes the specialty record.

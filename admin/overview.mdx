@@ -1,0 +1,66 @@
+---
+title: "Centro Medico admin panel: dashboard and navigation"
+description: "Access the admin dashboard to view appointment stats, upcoming visits, and navigate to appointments, doctors, specialties, users, and campaigns management."
+---
+
+The admin panel gives authorized staff a real-time view of clinic operations and direct access to every management workflow. After signing in, admins land on the dashboard where they can monitor appointment activity, review upcoming patient visits, and navigate to any section of the back-office without leaving the interface.
+
+## Accessing the admin panel
+
+Navigate to `/panel/admin` in your browser. The route is protected by `PrivateRoutes` with `allowed=["admin"]`, which means:
+
+- Unauthenticated visitors are redirected to `/login/admin`.
+- Authenticated users without a confirmed role are redirected to `/pendiente`.
+- Users with a role other than `admin` are redirected to `/unauthorized`.
+
+Only accounts with the `admin` role can access the panel.
+
+## Dashboard sections
+
+The dashboard is powered by four separate API calls that run in parallel on load.
+
+| Section | API endpoint | Description |
+|---|---|---|
+| Summary stats | `GET /api/dashboard/stats` | Appointments scheduled today, pending count, and total attended |
+| Appointments by status | `GET /api/dashboard/citas-por-estado` | Breakdown of pending, confirmed, attended, and cancelled |
+| Last 7 days chart | `GET /api/dashboard/citas-ultimos-7-dias` | Daily appointment totals rendered as a bar chart |
+| Upcoming appointments | `GET /api/dashboard/proximas-citas` | Next scheduled visits with patient, doctor, and specialty details |
+
+### Summary stats
+
+The `StatsSection` component displays three cards:
+
+- **Citas para Hoy** — appointments scheduled for the current day.
+- **Pendientes** — appointments awaiting confirmation.
+- **Atendidas** — appointments that have been completed.
+
+### Charts and panels
+
+`DashboardPanels` renders four panels below the stats cards:
+
+- **Rendimiento de Citas** — bar chart of daily totals for the past seven days, with the highest-traffic days highlighted.
+- **Tareas y Notificaciones** — a quick-action list of pending tasks alongside a count of appointments grouped by status.
+- **Horarios con Alta Demanda** — the top requested time slots derived from upcoming appointments.
+- **Próximas Citas** — a scrollable list of upcoming visits showing patient initials, requested time, specialty, date, and assigned doctor. Links to the full appointment manager.
+
+If the dashboard fails to load, a retry button calls `refresh()` without reloading the page.
+
+## Navigate to a section
+
+<CardGroup cols={2}>
+  <Card title="Appointments" icon="calendar" href="/admin/appointments">
+    View, confirm, cancel, and mark appointments as attended.
+  </Card>
+  <Card title="Doctors" icon="stethoscope" href="/admin/doctors">
+    Add, edit, and remove doctors and set their patient capacity.
+  </Card>
+  <Card title="Specialties" icon="flask" href="/admin/specialties">
+    Create and manage the medical specialties shown to patients.
+  </Card>
+  <Card title="Users" icon="users" href="/admin/users">
+    Create admin accounts and manage roles across the system.
+  </Card>
+  <Card title="Campaigns" icon="megaphone" href="/admin/campaigns">
+    Configure seasonal themes and promotional campaigns.
+  </Card>
+</CardGroup>

@@ -1,0 +1,96 @@
+---
+title: "Environment variables and configuration in Centro Medico"
+description: "Reference for all VITE_ environment variables in Centro Medico: Supabase URL and key, WhatsApp number, app URL, REST API URL, and campaigns API URL."
+---
+
+Centro Medico uses Vite's built-in environment variable system. All runtime configuration is passed through `VITE_`-prefixed variables that Vite injects at build time via `import.meta.env`. You define these values in a `.env` file at the project root — the app reads them to connect to Supabase, call the backend REST API, and build contact links.
+
+## Environment variables
+
+<ParamField path="VITE_SUPABASE_URL" type="string" required>
+  The base URL of your Supabase project. You can find this in the Supabase dashboard under **Project Settings → API → Project URL**.
+
+  ```
+  VITE_SUPABASE_URL=https://abcdefghijklmnop.supabase.co
+  ```
+
+  This value is passed directly to the `createClient` call in `src/service/supabase.js` and must match your project exactly.
+</ParamField>
+
+<ParamField path="VITE_SUPABASE_ANON_KEY" type="string" required>
+  The public anonymous key for your Supabase project. You can find this in the Supabase dashboard under **Project Settings → API → Project API Keys → anon public**.
+
+  ```
+  VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+  ```
+
+  This key is safe to expose in the browser — Supabase row-level security policies control what data anonymous and authenticated users can access.
+</ParamField>
+
+<ParamField path="VITE_WHATSAPP_NUMERO" type="string" required>
+  The WhatsApp phone number shown in patient-facing contact links. Provide the number in international format including the country code, digits only (no spaces, dashes, or plus sign).
+
+  ```
+  VITE_WHATSAPP_NUMERO=51987654321
+  ```
+
+  The app uses this value to construct `https://wa.me/` links so patients can reach the clinic directly from the site.
+</ParamField>
+
+<ParamField path="VITE_APP_URL" type="string" required>
+  The base URL where the Centro Medico frontend is deployed. During local development this is typically `http://localhost:5173`. In production, set this to your deployed domain.
+
+  ```
+  VITE_APP_URL=https://centro-medico.example.com
+  ```
+
+  This value is used when the app needs to reference itself — for example, when building absolute URLs for sharing or redirects.
+</ParamField>
+
+<ParamField path="VITE_API_URL" type="string" required>
+  The base URL of the backend REST API. All authenticated requests — including appointment creation, doctor management, and user operations — are sent to this URL. The Axios instance in `src/config/api.js` uses this as its `baseURL` and automatically attaches the Supabase session token to every request.
+
+  ```
+  VITE_API_URL=https://centro-medico-backend.vercel.app
+  ```
+</ParamField>
+
+<ParamField path="VITE_API_URL_CAMPANA" type="string" required>
+  The base URL for the campaigns and promotions API. This endpoint serves seasonal themes and promotional content displayed in the patient portal. It is kept separate from `VITE_API_URL` to allow the campaigns service to be deployed or scaled independently.
+
+  ```
+  VITE_API_URL_CAMPANA=https://centro-medico-campanas.vercel.app
+  ```
+</ParamField>
+
+## Full .env.example
+
+```bash .env.example
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+
+VITE_WHATSAPP_NUMERO=
+
+VITE_APP_URL=
+VITE_API_URL=
+VITE_API_URL_CAMPANA=
+```
+
+Copy this file to `.env` and fill in your values before starting the development server.
+
+<Note>
+  Never commit a `.env` file that contains real credentials. Add `.env` to your `.gitignore` and only commit `.env.example`, which contains variable names but no values.
+</Note>
+
+<Tip>
+  Use separate environment files for different environments. Vite loads files in this priority order: `.env.local`, `.env.[mode].local`, `.env.[mode]`, `.env`. Create a `.env.production` for production values and a `.env.development` (or just `.env`) for local development so you never accidentally point a local build at a live database.
+</Tip>
+
+## How variables are loaded
+
+Vite statically replaces `import.meta.env.VITE_*` references at build time. Only variables prefixed with `VITE_` are exposed to client-side code — any variable without this prefix is private to the build process and will be `undefined` in the browser.
+
+The two main entry points that consume these variables are:
+
+- **`src/service/supabase.js`** — creates the Supabase client using `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- **`src/config/api.js`** — creates an Axios instance with `VITE_API_URL` as the base URL, and attaches the active Supabase session token to every outgoing request as a `Bearer` header.

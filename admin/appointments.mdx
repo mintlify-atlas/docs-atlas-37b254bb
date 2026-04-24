@@ -1,0 +1,97 @@
+---
+title: "Review, confirm, and cancel appointments as admin"
+description: "View all bookings and move them through the pending → confirmed → attended workflow. Confirm, cancel, mark as attended, or delete appointments at any stage."
+---
+
+The appointments manager gives admins a complete list of every booking in the system. From this screen you can assign a doctor, confirm a time, mark a visit as attended, or cancel it. All changes take effect immediately and the list refreshes automatically after each action.
+
+Navigate to `/panel/admin/gestion_citas` or click **Ver Citas** from the dashboard header to open the appointments manager.
+
+## Status workflow
+
+Every appointment moves through a defined set of statuses. The valid transitions are:
+
+```
+pendiente → confirmada → atendida
+pendiente → cancelada
+confirmada → cancelada
+```
+
+An appointment can be cancelled at any point before it is marked as attended. Once attended, the record is final.
+
+| Status | Meaning |
+|---|---|
+| `pendiente` | Patient has requested the appointment; no doctor assigned yet |
+| `confirmada` | Admin has reviewed and confirmed the appointment |
+| `atendida` | The consultation has taken place |
+| `cancelada` | The appointment was cancelled by the admin |
+
+## Confirm an appointment
+
+<Steps>
+  <Step title="Find the appointment">
+    Locate the appointment in the table. Pending appointments appear at the top of the list.
+  </Step>
+  <Step title="Open the confirm action">
+    Click the **Confirmar** button on the appointment row. A modal or inline form will open.
+  </Step>
+  <Step title="Assign a doctor and time (optional)">
+    Provide the `medico_id` and `hora_confirmada` if you are assigning a specific doctor or overriding the requested time. Both fields are optional; you can confirm without reassigning.
+  </Step>
+  <Step title="Submit">
+    Click confirm. The status changes to `confirmada` and the list refreshes.
+  </Step>
+</Steps>
+
+<Note>
+  The `PUT /api/citas/:id/confirmar` request body may include `medico_id` and `hora_confirmada` to assign or reassign a doctor and set the confirmed appointment time. Omit these fields to confirm with the originally requested values.
+</Note>
+
+## Available actions
+
+### Confirm
+
+```http
+PUT /api/citas/:id/confirmar
+```
+
+**Request body (optional fields):**
+
+```json
+{
+  "medico_id": "uuid-of-doctor",
+  "hora_confirmada": "2026-06-15T10:30:00.000Z"
+}
+```
+
+Transitions the appointment from `pendiente` to `confirmada`.
+
+---
+
+### Cancel
+
+```http
+PUT /api/citas/:id/cancelar
+```
+
+No request body required. A confirmation dialog is shown before the request is sent. Transitions the appointment to `cancelada`.
+
+---
+
+### Mark as attended
+
+```http
+PUT /api/citas/:id/atender
+```
+
+No request body required. A confirmation dialog is shown. Transitions a `confirmada` appointment to `atendida`. This action cannot be undone.
+
+---
+
+### Delete
+
+```http
+DELETE /api/citas/:id
+```
+
+Permanently removes the appointment record. A confirmation dialog is shown before deletion. Use this only to remove test or erroneous entries; prefer cancelling active appointments instead.

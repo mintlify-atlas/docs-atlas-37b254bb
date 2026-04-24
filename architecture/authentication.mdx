@@ -1,0 +1,135 @@
+---
+title: "How Centro Medico handles auth, roles, and routing"
+description: "Supabase Auth powers admin sign-in, roles are fetched from the REST API, and PrivateRoutes guards restrict /panel/admin to authenticated admin users only."
+---
+
+Authentication in Centro Medico is designed around a single entry point for staff: the admin login page at `/login/admin`. Patients using the public portal do not need an account — they book appointments and look up existing ones by DNI without signing in. Administrators log in with an email and password, after which the application fetches their role from the API and uses it to decide which routes they can access.
+
+## Login flow
+
+<Steps>
+  <Step title="Navigate to the login page">
+    Admins visit `/login/admin`. If a user is already authenticated and has a resolved role, `PublicRoute` redirects them away automatically — admins go to `/panel/admin`.
+  </Step>
+  <Step title="Submit credentials">
+    The login form calls the `login` function from `AuthContext`, which signs the user in via Supabase Auth using their email and password.
+  </Step>
+  <Step title="Resolve the role">
+    After a successful sign-in, the `LoginView` calls `getUserRole` with the Supabase user ID. This makes a GET request to `/api/usuarios/supabase/{id}` and stores the returned role in context.
+  </Step>
+  <Step title="Redirect to the admin panel">
+    Once the role is confirmed as `admin`, React Router navigates the user to `/panel/admin`.
+  </Step>
+</Steps>
+
+## The login function
+
+The `login` function in `AuthContext` handles the Supabase sign-in call and updates the user state. Role resolution is a separate step performed after login succeeds.
+
+```jsx
+// src/context/AuthContext.jsx
+
+// LOGIN
+const login = async ({ email, password }) => {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) return { error: true };
+
+  setUser(data.user);
+  return { user: data.user };
+};
+```
+
+After `login` returns a user, the calling component invokes `getUserRole(data.user.id)` to fetch and store the role before redirecting.
+
+## Role-based route guards
+
+Access control is enforced by two route wrapper components.
+
+### PrivateRoutes
+
+`PrivateRoutes` wraps any route that requires authentication and a specific role. It checks three conditions in order before rendering the protected content:
+
+```jsx
+// src/routers/PrivateRoutes.jsx
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/hooks/auth/useAuth";
+import Loading from "@/error/Loading";
+
+export function PrivateRoutes({ children, allowed }) {
+  const { user, role, loading } = useAuth();
+
+  if (loading) return <Loading />;
+
+  if (!user) {
+    return <Navigate to="/login/admin" replace />;
+  }
+
+  if (!role) {
+    return <Navigate to="/pendiente" replace />;
+  }
+
+  if (!allowed.includes(role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  return children;
+}
+```
+
+The `allowed` prop is an array of permitted roles. The admin panel passes `allowed={["admin"]}`.
+
+### PublicRoute
+
+`PublicRoute` wraps the login page and prevents already-authenticated users from seeing it. If a user with a resolved role visits `/login/admin`, they are redirected to their appropriate destination: `admin` users go to `/panel/admin`, `asistente` users go to `/panel/asistente`, and any other authenticated user is redirected to `/`.
+
+## Route access summary
+
+| Route | Guard | Who can access |
+|---|---|---|
+| `/` and patient portal routes | None | Everyone |
+| `/login/admin` | `PublicRoute` | Unauthenticated users only |
+| `/panel/admin` and sub-routes | `PrivateRoutes` with `allowed={["admin"]}` | Authenticated users with the `admin` role |
+| `/pendiente` | None | Authenticated users without a role assignment |
+| `/unauthorized` | None | Authenticated users whose role is not in the `allowed` list for the route |
+| `/panel/asistente` | N/A | Destination for users with the `asistente` role (redirected from login) |
+
+<Note>
+  Only users with the `admin` role can access `/panel/admin` and its sub-routes. No other role value grants access to the admin panel.
+</Note>
+
+<Warning>
+  Authenticated users whose role is not in the `allowed` list are redirected to `/unauthorized`. This applies immediately — there is no grace period or fallback view inside the panel.
+</Warning>
+
+## Session restoration
+
+When the application loads, `AuthContext` runs a `restoreSession` effect that calls `supabase.auth.getSession()`. If an active session exists, it sets the user and fetches the role from the API. This ensures that a page refresh does not log the user out or require them to sign in again.
+
+```jsx
+// src/context/AuthContext.jsx (session restoration)
+const restoreSession = async () => {
+  const { data } = await supabase.auth.getSession();
+
+  if (!data.session?.user) {
+    setLoading(false);
+    return;
+  }
+
+  setUser(data.session.user);
+
+  try {
+    const res = await api.get(`/api/usuarios/supabase/${data.session.user.id}`);
+    setRole(res.data.role?.toLowerCase() ?? null);
+  } catch {
+    setRole(null);
+  } finally {
+    setLoading(false);
+  }
+};
+```
+
+The `loading` flag stays `true` until this check completes, which prevents route guards from making access decisions before the session is known.

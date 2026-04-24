@@ -1,0 +1,42 @@
+---
+title: "Reach Centro Medico: contact form and WhatsApp guide"
+description: "Send a message to Centro Medico using the contact form or reach the team instantly via WhatsApp for urgent questions and appointment inquiries."
+---
+
+The `/contacto` page offers two ways to get in touch with Centro Medico: a structured contact form for non-urgent enquiries and a direct WhatsApp link for faster responses. All messages sent through the form are stored in the clinic's database so staff can follow up at their convenience.
+
+## Contact form
+
+Fill in the fields below and click **Enviar** to submit your message.
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| **Nombre** | Yes | Your full name so the team knows who to reply to. |
+| **Correo** | Yes | A valid email address where the clinic can reach you. |
+| **Asunto** | No | A short subject line summarising your enquiry. |
+| **Mensaje** | Yes | The body of your message. Be as specific as possible to get a faster, more accurate response. |
+
+### Submission flow
+
+When you click **Enviar** the form goes through the following states:
+
+| State | What you see |
+|-------|-------------|
+| **Sending** | The button shows "Enviando…" and is disabled to prevent duplicate submissions. |
+| **Success** | A confirmation message — "Mensaje enviado correctamente." — appears below the button. The form fields are cleared automatically after three seconds. |
+| **Error** | An error message is displayed with the reason returned by the server. The form remains filled so you can try again without re-entering your details. |
+
+Your message is saved to the `contactanos` table in Supabase via `contactService.sendContactMessage`. No email is sent automatically — a staff member reads and replies through the admin panel.
+
+## WhatsApp contact
+
+For faster assistance you can reach the clinic directly on WhatsApp. The WhatsApp number is configured through the `VITE_WHATSAPP_NUMERO` environment variable and is displayed as a quick-access button on the contact page. This channel is best suited for urgent questions or same-day appointment queries.
+
+```bash
+# .env
+VITE_WHATSAPP_NUMERO=51XXXXXXXXX
+```
+
+<Note>
+  The contact form is for general enquiries and is monitored during clinic hours. For medical emergencies, call the clinic's emergency line directly — do not rely on the contact form or WhatsApp for urgent medical situations. Expect a reply to form submissions within one business day.
+</Note>

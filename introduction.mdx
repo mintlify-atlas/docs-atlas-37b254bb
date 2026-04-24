@@ -1,0 +1,48 @@
+---
+title: "Centro Medico: Online medical appointment platform"
+description: "Centro Medico lets patients book appointments and check status online, while administrators manage doctors, specialties, users, and scheduling."
+---
+
+Centro Medico is a modern medical center platform that bridges the gap between patients and healthcare providers. Patients can browse specialties, book appointments online, and check their appointment status — while administrators manage the full lifecycle of appointments, doctors, and users from a dedicated admin panel.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get the application running locally in a few steps
+  </Card>
+  <Card title="Book an appointment" icon="calendar" href="/patient/booking-appointments">
+    Learn how patients schedule medical appointments online
+  </Card>
+  <Card title="Admin panel" icon="gauge" href="/admin/overview">
+    Manage appointments, doctors, and users from the admin dashboard
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration">
+    Set up environment variables and connect your backend
+  </Card>
+</CardGroup>
+
+## What Centro Medico offers
+
+Centro Medico is designed for medical centers that want to offer a seamless online experience for both patients and staff. The platform is split into two distinct areas:
+
+- **Patient portal** — A public-facing site where anyone can browse medical specialties, book an appointment by filling in their details and choosing a date and time slot, check the status of an existing appointment by entering their DNI number, and send messages to the clinic via a contact form.
+
+- **Admin panel** — A protected area accessible only to authorized staff, providing a real-time dashboard with appointment statistics, full CRUD management of doctors, specialties, and user accounts, appointment confirmation and cancellation workflows, and campaign and seasonal theme management.
+
+<CardGroup cols={2}>
+  <Card title="Medical specialties" icon="stethoscope" href="/patient/specialties">
+    Browse available specialties and their doctors
+  </Card>
+  <Card title="Check appointment status" icon="magnifying-glass" href="/patient/checking-appointments">
+    Look up an existing appointment by DNI number
+  </Card>
+  <Card title="Manage doctors" icon="user-doctor" href="/admin/doctors">
+    Add, edit, and remove doctors from the system
+  </Card>
+  <Card title="Architecture overview" icon="diagram-project" href="/architecture/overview">
+    Understand how the frontend, API, and database connect
+  </Card>
+</CardGroup>
+
+## Technology stack
+
+Centro Medico is built with React 19 and Vite, styled with Tailwind CSS and Bootstrap, and uses Supabase for authentication and database storage. The routing layer uses React Router v7 with role-based route guards that restrict the admin panel to authenticated admin users.

@@ -1,0 +1,33 @@
+---
+title: "Look up your Centro Medico appointment status by DNI"
+description: "Look up an existing appointment by entering your DNI on the consultations page to see your scheduled date, assigned doctor, and current status."
+---
+
+Once you have submitted a booking request you can track it at any time without creating an account. The `/consultar` page accepts your DNI number and returns every appointment on record for that document, including the assigned doctor, their specialty, and the scheduled date.
+
+## How to look up your appointment
+
+Navigate to the **Consulta tu Cita Médica** page and enter your 8-digit DNI in the search field, then click **Consultar**. The page queries the database and displays a results card for each appointment found.
+
+Each result card shows:
+
+- **Doctor** — the name of the assigned physician (or "No asignado" if not yet assigned)
+- **Specialty** — the doctor's medical specialty
+- **Fecha Programada** — the date your appointment is scheduled for
+
+If no records are found for the DNI entered, a "No encontramos citas" message is displayed. Double-check that you are entering the same 8-digit DNI used during booking.
+
+## Appointment statuses
+
+Appointments move through a lifecycle managed by clinic staff. The table below describes what each status means for you as a patient.
+
+| Status | Meaning |
+|--------|---------|
+| **Pending** | Your request was received and is awaiting review by the clinic. No action is needed on your part. |
+| **Confirmed** | A staff member has approved your appointment. Show up at the clinic on the scheduled date and time. |
+| **Attended** | The appointment has been marked as completed. No further action is required. |
+| **Cancelled** | The appointment was cancelled — either by the clinic or at your request. You may book a new appointment if needed. |
+
+<Tip>
+  Use the same DNI you provided when you booked your appointment. If you entered a different document number during registration, search with that number instead. Keep a note of your DNI so you can always retrieve your records quickly.
+</Tip>

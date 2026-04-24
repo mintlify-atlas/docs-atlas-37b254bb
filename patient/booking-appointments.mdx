@@ -1,0 +1,49 @@
+---
+title: "How to book a medical appointment at Centro Medico"
+description: "Schedule your visit in four simple steps: enter patient details, pick a date on the calendar, choose an available time slot, and confirm your booking."
+---
+
+Centro Medico's online booking flow walks you through every piece of information the clinic needs before your visit. The form is split into four sequential steps — patient info, date selection, time selection, and a final review — so nothing gets missed before your request is submitted.
+
+<Steps>
+  <Step title="Fill in patient information">
+    The first step collects your personal details and the reason for your visit. All fields marked below are required before you can proceed.
+
+    | Field | Description |
+    |-------|-------------|
+    | **Nombres** | Your first name(s). Example: `Juan Carlos` |
+    | **Apellidos** | Your last name(s). Example: `Pérez Gómez` |
+    | **Correo electrónico** | A valid email address. Used to look up your appointment later. |
+    | **Número de Celular** | A 9-digit Peruvian mobile number. The form validates length in real time. |
+    | **Tipo de cita** | Whether the appointment is for yourself (**Para mí**) or for a minor (**Para un menor**). Select the radio button that applies. |
+    | **Síntomas** | A brief description of your symptoms or the reason for your visit. |
+  </Step>
+
+  <Step title="Select a date on the calendar">
+    An interactive calendar is displayed below the patient form. Click any available day to set your preferred appointment date. Dates in the past are disabled — only today and future dates can be selected.
+
+    The calendar starts weeks on Monday and always shows a full six-week grid so you can plan ahead.
+  </Step>
+
+  <Step title="Choose an available time slot">
+    After picking a date, select a time from the available slots on the right side of the page. Slots are grouped into two sessions:
+
+    **Morning** — `08:00`, `08:30`, `09:00`, `09:30`, `10:30`, `11:00`, `11:30`, `12:00`
+
+    **Afternoon** — `15:00`, `15:30`, `16:00`, `16:30`, `17:00`, `17:30`, `18:00`
+
+    The selected slot is highlighted. You can change your selection at any time before confirming.
+  </Step>
+
+  <Step title="Review the summary and confirm">
+    The appointment summary panel on the right shows everything you have entered: patient name, email, appointment type, phone number, selected date, selected time, and symptoms. Review the details carefully, then click **Confirmar Cita** to submit.
+
+    The form validates all required fields before sending. If anything is incomplete or invalid (for example, a phone number shorter than 9 digits or a malformed email), a warning dialog will appear and the submission will be blocked until corrected.
+
+    On success, a confirmation dialog is shown and the page reloads to clear the form.
+  </Step>
+</Steps>
+
+<Note>
+  After submission your appointment is recorded with a **pending** status. A clinic staff member will review the request and confirm or reschedule it. You will not receive an automatic email confirmation — visit the [Check your appointment status](/patient/checking-appointments) page and enter your 8-digit DNI to see the latest status of your booking.
+</Note>

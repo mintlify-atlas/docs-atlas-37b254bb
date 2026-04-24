@@ -1,0 +1,111 @@
+---
+title: "Centro Medico architecture: React, REST API, Supabase"
+description: "Centro Medico uses a React/Vite frontend, a hosted REST API, and Supabase for auth and storage — three layers serving both the patient portal and admin panel."
+---
+
+Centro Medico is organized as a three-layer application. The browser runs a React single-page app built with Vite. That app calls a hosted REST API for all business logic and data mutations. The REST API in turn reads from and writes to a Supabase PostgreSQL database, which also handles user authentication. This separation keeps the frontend thin: React components delegate all data work to a service layer, which handles the HTTP calls.
+
+## Three-layer architecture
+
+<Steps>
+  <Step title="React frontend">
+    The client is a Vite-powered React application styled with Tailwind CSS and React Bootstrap. Routing is handled by React Router v7. The app is split into two distinct user areas: a public-facing patient portal and a protected admin panel.
+  </Step>
+  <Step title="REST API backend">
+    All data operations go through a hosted REST API configured via the `VITE_API_URL` environment variable. The `src/config/api.js` module creates an Axios instance pointed at this URL and automatically attaches the current Supabase session token to every outbound request as a Bearer header.
+  </Step>
+  <Step title="Supabase">
+    Supabase provides two services: authentication (sign-in, session management, and token issuance) and the PostgreSQL database that persists all application data. The frontend communicates with Supabase directly only for authentication; all other data access goes through the REST API.
+  </Step>
+</Steps>
+
+## Two user areas
+
+The application serves two distinct audiences under separate route trees:
+
+| Area | Entry point | Who can access |
+|---|---|---|
+| Patient portal | `/` | Anyone (public routes) |
+| Admin panel | `/panel/admin` | Authenticated users with the `admin` role |
+
+The patient portal lets visitors browse specialties, book appointments, look up existing appointments by DNI, read about the clinic, and send contact messages. The admin panel provides dashboards, appointment management, doctor and specialty management, and user administration.
+
+## Source folder structure
+
+```
+src/
+├── App.jsx                  # Route definitions and layout wiring
+├── main.jsx                 # React root, global styles, ThemeProvider
+├── config/
+│   └── api.js               # Axios instance with auth interceptor
+├── context/
+│   └── AuthContext.jsx      # Session state, login/logout, role resolution
+├── routers/
+│   ├── PrivateRoutes.jsx    # Role-based guard for admin routes
+│   └── PublicRoute.jsx      # Redirects authenticated users away from /login
+├── service/
+│   ├── supabase.js          # Supabase client initialization
+│   ├── auth.service.js      # Supabase sign-in and sign-out helpers
+│   ├── citas.service.js     # Appointment CRUD and status transitions
+│   ├── medicos.service.js   # Doctor CRUD
+│   ├── especialidades.service.js  # Specialty CRUD
+│   ├── usuarios.service.js  # User CRUD and password management
+│   ├── dashboard.service.js # Aggregated stats for the admin dashboard
+│   ├── appointmentService.js # Direct Supabase queries for patient-side booking
+│   ├── contactService.js    # Contact form submission via Supabase
+│   └── storage.service.js   # Profile photo upload to Supabase Storage
+├── view/
+│   ├── client/              # Patient-facing page components
+│   └── admin/               # Admin panel page components
+├── components/              # Shared UI components
+├── hooks/                   # Custom React hooks (e.g., useAuth)
+└── layouts/                 # Page shell layouts (MainLayout, AdminLayoutView)
+```
+
+## Service layer pattern
+
+Every domain in the application has a dedicated service file in `src/service/`. Each file exports plain async functions — no classes, no state — that make a single HTTP call and return the response data. Components import only the functions they need.
+
+| Service file | Domain | Transport |
+|---|---|---|
+| `citas.service.js` | Appointments | Axios → REST API |
+| `medicos.service.js` | Doctors | Axios → REST API |
+| `especialidades.service.js` | Specialties | Axios → REST API |
+| `usuarios.service.js` | Users | Axios → REST API |
+| `dashboard.service.js` | Admin stats | Axios → REST API |
+| `appointmentService.js` | Patient booking | Supabase JS client |
+| `contactService.js` | Contact messages | Supabase JS client |
+| `storage.service.js` | File uploads | Supabase Storage |
+
+<Note>
+  Most service files route through the Axios instance in `config/api.js`, which automatically attaches the session Bearer token. The exceptions — `appointmentService.js`, `contactService.js`, and `storage.service.js` — call Supabase directly for operations that don't require the REST API backend.
+</Note>
+
+## Request flow
+
+The following sequence describes how a user action in the browser reaches the database:
+
+```
+1. User interacts with a React component (e.g., clicks "Confirm appointment")
+2. The component calls a service function (e.g., confirmarCita(id, payload))
+3. The service function calls api.post / api.put via the Axios instance
+4. The Axios interceptor reads the active Supabase session and adds:
+      Authorization: Bearer <access_token>
+5. The request travels over HTTPS to VITE_API_URL (the REST API)
+6. The REST API authenticates the token, runs business logic, and queries Supabase DB
+7. Supabase PostgreSQL returns the result
+8. The REST API returns JSON to the frontend
+9. The service function returns the data to the component
+10. React re-renders with the updated state
+```
+
+## Explore further
+
+<CardGroup cols={2}>
+  <Card title="Authentication and access control" icon="lock" href="/architecture/authentication">
+    How sign-in, session management, and role-based route guards work.
+  </Card>
+  <Card title="Data model and service layer" icon="database" href="/architecture/database">
+    Core data entities (citas, medicos, especialidades, usuarios) and all service functions.
+  </Card>
+</CardGroup>

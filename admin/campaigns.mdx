@@ -1,0 +1,75 @@
+---
+title: "Set up seasonal visual themes and health campaigns"
+description: "Configure holiday visual themes and promotional health campaigns shown to patients, with automatic date-based selection or full manual control."
+---
+
+The campaigns and themes panel lets you control what patients see when they visit the Centro Medico site. You can apply a holiday visual theme to match the current season, and pair it with a promotional health campaign that highlights relevant medical services. Navigate to `/panel/admin` and open the **AdminSettings** section to access these controls.
+
+The panel reads its initial state from the campaigns API defined by the `VITE_API_URL_CAMPANA` environment variable. Any changes you make are persisted back to the same endpoint so the configuration survives page reloads.
+
+## Operating modes
+
+The panel has two modes controlled by a toggle switch.
+
+### Automatic pilot
+
+When automatic mode is enabled, the system reads the current date and calls `getAutoConfig()` to determine the most appropriate theme and campaign. The selection is applied immediately without any manual input.
+
+The toggle label changes to **Piloto Automático** and an info banner confirms that the optimal configuration has been applied. The theme and campaign selectors are locked and cannot be changed while automatic mode is active.
+
+<Tip>
+  Use automatic mode as the default so seasonal content stays current without requiring an admin to remember to update it at the start of each holiday period. Switch to manual mode only when you want to promote a specific campaign that differs from the date-based selection.
+</Tip>
+
+### Manual control
+
+When automatic mode is off, the selectors are enabled and you can independently choose a holiday theme and a commercial campaign. Both selections persist across sessions via the campaigns API.
+
+## Holiday themes
+
+Holiday themes change the visual appearance of the site (colors, decorations, backgrounds) using a CSS class applied to `document.body`. The available themes are:
+
+| ID | Name | CSS class |
+|---|---|---|
+| `default` | Original / None | _(none)_ |
+| `new-year` | Año Nuevo | `theme-new-year` |
+| `candelaria` | Virgen Candelaria | `theme-candelaria` |
+| `inti` | Inti Raymi | `theme-inti-raymi` |
+| `patrias` | Fiestas Patrias | `theme-peru` |
+| `fap` | Fuerza Aérea (FAP) | `theme-peru fap` |
+| `marina` | Combate de Angamos | `theme-peru marina` |
+| `ejercito` | Día del Ejército | `theme-peru ejercito` |
+| `abuelos` | Adulto Mayor | `theme-adulto-mayor` |
+| `gastro` | Gastronomía | `theme-gastronomia` |
+| `santos` | Todos los Santos | `theme-santos` |
+| `navidad` | Navidad | `theme-navidad` |
+
+Click any **ThemeCard** tile to activate that theme. The selected card is highlighted with an active state. Choosing **Original / None** removes all seasonal styling.
+
+## Commercial campaigns
+
+Campaigns display promotional content (title, subtitle, and service cards) on the patient-facing pages. The available campaigns are:
+
+| ID | Title | Focus |
+|---|---|---|
+| `default` | Bienvenidos a Santa Rosa | No active campaign |
+| `lluvias` | Alerta de Temporada: Prevención Dengue | Dengue pack and respiratory care |
+| `fin-anio` | Emergencias Fin de Año | Trauma, sutures, and gastroenterology |
+| `vitaminas` | Recarga Tu Energía 2026 | Vitamin IV therapy |
+
+Select a campaign tile in the **Estrategia Comercial** section. The campaign is saved to the API immediately.
+
+## Environment variable
+
+The campaigns panel requires the following variable to be set in your environment:
+
+```bash
+VITE_API_URL_CAMPANA=https://your-backend.com/api/theme
+```
+
+This endpoint must support:
+
+- `GET` — return the current `{ isAutomatic, activeTheme, activeCampaign }` state.
+- `POST` — accept a JSON body with a single key to update (`isAutomatic`, `theme`, or `campaign`).
+
+If the variable is not defined, the panel will log an error and the configuration will not be persisted between sessions.

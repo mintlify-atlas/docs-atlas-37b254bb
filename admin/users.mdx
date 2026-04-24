@@ -1,0 +1,165 @@
+---
+title: "Create and manage admin users, roles, and passwords"
+description: "Create admin user accounts using a two-step process, assign roles, update personal details, and remove users from the Centro Medico system."
+---
+
+The users section lets you control who has access to the admin panel. Every person who needs to log in must have a user record with an assigned role. Creating a new user is a two-step process: first a Supabase Auth account is created, then an application user record is linked to it. Navigate to `/panel/admin/usuarios` to manage users.
+
+## User fields
+
+| Field | Required | Description |
+|---|---|---|
+| `nombres` | Yes | First name(s) |
+| `apellidos` | Yes | Last name(s) |
+| `email` | Yes (new users) | Email address used for login |
+| `password` | Yes (new users) | Initial password set on the Supabase Auth account |
+| `telefono` | No | Contact phone number |
+| `dni` | No | National identity document number |
+| `role` | Yes | Access level assigned to the user (e.g. `admin`) |
+
+## Available roles
+
+| Role | Access |
+|---|---|
+| `admin` | Full access to all admin panel sections at `/panel/admin` |
+| `asistente` | Redirected to `/panel/asistente` on login (separate panel) |
+
+## Create a user
+
+Creating a user requires two sequential API calls. The form in `UsuariosView` handles this automatically, but the underlying flow is:
+
+<Steps>
+  <Step title="Create the Supabase Auth account">
+    Send the email and password to the auth endpoint. The response includes an `auth_user_id` that will be used in the next step.
+
+    ```http
+    POST /api/admin-auth/crear-auth
+    ```
+
+    ```json
+    {
+      "email": "nuevo@clinica.com",
+      "password": "SecurePass123"
+    }
+    ```
+
+    **Response:**
+
+    ```json
+    {
+      "auth_user_id": "uuid-from-supabase"
+    }
+    ```
+  </Step>
+  <Step title="Create the persona record">
+    Create a persona (personal info) record with the user's name and contact details.
+
+    ```http
+    POST /api/personas
+    ```
+
+    ```json
+    {
+      "nombres": "Ana",
+      "apellidos": "Torres Reyes",
+      "telefono": "987654321",
+      "dni": "72345678"
+    }
+    ```
+  </Step>
+  <Step title="Create the application user record">
+    Link the Supabase Auth ID and the persona ID to create the application-level user with their role.
+
+    ```http
+    POST /api/usuarios
+    ```
+
+    ```json
+    {
+      "id": "uuid-from-supabase",
+      "persona_id": "uuid-of-persona",
+      "role": "admin"
+    }
+    ```
+  </Step>
+</Steps>
+
+## Edit a user
+
+Click the edit icon on any row in the users table. The form opens pre-filled. You can update personal details (`nombres`, `apellidos`, `telefono`, `dni`) and the assigned `role`. Email changes are not supported through this form; email is tied to the Supabase Auth account.
+
+## Change a password
+
+```http
+PUT /api/usuarios/:id/change-password
+```
+
+**Request body:**
+
+```json
+{
+  "password": "NewSecurePass456"
+}
+```
+
+This updates the password on the Supabase Auth account associated with the user.
+
+## Delete a user
+
+Click the delete icon on any row. A confirmation prompt appears before the record is removed.
+
+<Warning>
+  Deleting a user is permanent. The application user record and the linked persona record are removed from the database. The corresponding Supabase Auth account may need to be removed separately from the Supabase dashboard. Any appointments associated with that user will remain in the database but will reference a deleted user.
+</Warning>
+
+## API reference
+
+### List all users
+
+```http
+GET /api/usuarios
+```
+
+Returns all user records including their linked persona details.
+
+---
+
+### Create a user
+
+```http
+POST /api/usuarios
+```
+
+See the two-step creation process above. This endpoint creates the application user record after the Supabase Auth account already exists.
+
+---
+
+### Update a user
+
+```http
+PUT /api/usuarios/:id
+```
+
+**Request body (partial update):**
+
+```json
+{
+  "role": "admin"
+}
+```
+
+---
+
+### Delete a user
+
+```http
+DELETE /api/usuarios/:id
+```
+
+---
+
+### Change password
+
+```http
+PUT /api/usuarios/:id/change-password
+```
